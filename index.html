@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>MediTime</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: linear-gradient(135deg, #8ABFAC 0%, #F0F2F0 100%);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+.phone-container {
+  width: 375px;
+  min-height: 812px;
+  background: #F0F2F0;
+  border-radius: 40px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  border: 12px solid #2F4036;
+  position: relative;
+  padding-top: 50px;
+}
+
+.phone-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 30px;
+  background: #2F4036;
+  border-radius: 0 0 20px 20px;
+  z-index: 10;
+}
+
+.screen-content {
+  padding: 24px;
+  overflow-y: auto;
+  height: calc(100% - 40px);
+  text-align: center;
+}
+
+.container,
+#lista-alarmas,
+h1, h3, h4, h5,
+button {
+  text-align: center;
+}
+
+.botones-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.botones-row button {
+  margin: 0;
+  width: 120px;
+}
+
+.btn-primary {
+  display: block !important;
+  margin: 20px auto !important;
+}
+
+h1 {
+  font-size: 32px;
+  font-weight: 700;
+  color: #2F4036;
+  margin-bottom: 6px;
+}
+
+h5 {
+  color: #2F4036;
+  font-weight: 500;
+  font-size: 16px;
+  margin-bottom: 22px;
+}
+
+h3, h4 {
+  color: #2F4036;
+  font-weight: 600;
+  margin-top: 16px;
+}
+
+button {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  border-radius: 12px !important;
+  padding: 14px 18px !important;
+}
+
+.btn-info {
+  background: #8ABFAC !important;
+  border: none !important;
+  color: white !important;
+}
+
+.btn-info:hover {
+  background: #7AB09C !important;
+  box-shadow: 0 4px 12px rgba(138, 191, 172, 0.3);
+}
+
+.btn-secondary {
+  background: white !important;
+  border: 2px solid #D0F2DC !important;
+  color: #2F4036 !important;
+}
+
+.btn-secondary:hover {
+  background: #F0F2F0 !important;
+  border-color: #8ABFAC !important;
+}
+
+#lista-alarmas .card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #D0F2DC;
+  padding: 18px;
+  margin-bottom: 14px;
+  color: #2F4036;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  text-align: center;
+}
+
+.modal-content {
+  background: #F0F2F0;
+  border-radius: 24px;
+  border: 2px solid #D0F2DC;
+}
+
+.modal-header {
+  border: none;
+  color: #2F4036;
+}
+
+.modal-body {
+  color: #2F4036;
+  font-size: 16px;
+}
+
+.modal-footer {
+  border: none;
+}
+
+.screen-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.screen-content::-webkit-scrollbar-thumb {
+  background: #8ABFAC;
+  border-radius: 4px;
+}
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css">
+
+</head>
+<body>
+
+<div class="phone-container">
+  
+  <div class="phone-notch"></div>
+
+  <div class="screen-content">
+
+    <div class="container">
+      <h1>Welcome to MediTime</h1>
+      <h5 id="fecha-actual"></h5>
+    </div>
+
+    <div class="container">
+      <h3 id="proxima-alarma"></h3>
+      <h4 id="proxima-alarma-hora"></h4>
+
+      <div class="botones-row">
+        <button type="button" class="btn btn-info" id="btnTomar">Tomar</button>
+        <button onclick="editarAlarma()" type="button" class="btn btn-secondary" id="btnEditar">Editar</button>
+      </div>
+    </div>
+
+    <!-- Modal Detalles de Alarma -->
+    <div class="modal fade" id="modalAlarma" tabindex="-1" role="dialog">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="
+            border-radius: 24px;
+            border: 2px solid #D0F2DC;
+            background: #F0F2F0;
+            padding: 20px;
+        ">
+          
+          <div class="modal-header" style="border: none;">
+            <h5 class="modal-title" style="color:#2F4036; font-weight:600;">Detalles de la alarma</h5>
+            <button type="button" class="close" data-dismiss="modal">
+              <span style="color:#2F4036; font-size:28px;">&times;</span>
+            </button>
+          </div>
+
+          <div class="modal-body" id="modalCuerpo" style="color:#2F4036; font-size:15px;">
+            <!-- JS insertará aquí el contenido -->
+          </div>
+
+          <div class="modal-footer" style="border:none; display:flex; gap:10px;">
+            <button class="btn btn-secondary" onclick="editarAlarma()" 
+                    style="flex:1; border-radius:12px; border:2px solid #D0F2DC; color:#2F4036;">
+              Editar
+            </button>
+            <button class="btn btn-info" data-dismiss="modal"
+                    style="flex:1; border-radius:12px; background:#8ABFAC; border:none;">
+              Cerrar
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="container" id="lista-alarmas"></div>
+
+    <button onclick="nuevaAlarma()" type="button" class="btn btn-primary">Añadir nueva alarma</button>
+
+  </div>
+
+</div>
+
+<script src="js/main.js"></script>
+<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"></script>
+
+</body>
+</html>
